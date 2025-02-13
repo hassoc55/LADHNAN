@@ -1,0 +1,61 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button, Input, Label } from "@/components/ui/button";
+
+export default function LadhnanClinic() {
+  const [role, setRole] = useState(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleLogin = () => {
+    if (username && password) {
+      setIsLoggedIn(true);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gray-100">
+      <h1 className="text-2xl font-bold mb-6">Ladhnan Nursing Home</h1>
+      {!isLoggedIn ? (
+        <Card className="p-4 max-w-md w-full">
+          <CardContent>
+            <h2 className="text-xl font-semibold">Staff Login</h2>
+            <div className="mt-4">
+              <Label>Username</Label>
+              <Input type="text" value={username} onChange={(e) => setUsername(e.target.value)} />
+              <Label className="mt-2">Password</Label>
+              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Button className="mt-4" onClick={handleLogin}>Login</Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : !role ? (
+        <div className="grid gap-4">
+          <Button onClick={() => setRole("Clinician")}>Clinician</Button>
+          <Button onClick={() => setRole("Lab Technician")}>Lab Technician</Button>
+          <Button onClick={() => setRole("Pharmacist")}>Pharmacist</Button>
+        </div>
+      ) : (
+        <Card className="p-4 max-w-md w-full">
+          <CardContent>
+            <h2 className="text-xl font-semibold">{role} Portal</h2>
+            <p className="text-gray-600 mt-2">Welcome to the {role} portal. Select an action below:</p>
+            <div className="grid gap-3 mt-4">
+              {role === "Clinician" && (
+                <Button>View Patient Records</Button>
+              )}
+              {role === "Lab Technician" && (
+                <Button>Enter Test Results</Button>
+              )}
+              {role === "Pharmacist" && (
+                <Button>Dispense Medication</Button>
+              )}
+              <Button onClick={() => { setRole(null); setIsLoggedIn(false); }}>Logout</Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
