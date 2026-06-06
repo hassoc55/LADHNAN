@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ladhnan — Deployment Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:#0d6e5a; --teal-light:#e0f4ef; --teal-dark:#094d3e;
+    --amber:#d97706; --amber-light:#fef3c7;
+    --red:#dc2626; --red-light:#fee2e2;
+    --blue:#1d4ed8; --blue-light:#dbeafe;
+    --surface:#f8faf9; --border:#e2ebe7;
+    --text:#0f2923; --muted:#4a6e63; --hint:#7a9e95;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'DM Sans',sans-serif; background:var(--surface); color:var(--text); line-height:1.6; }
+  .hero { background:var(--teal-dark); color:white; padding:48px 40px 40px; }
+  .hero-inner { max-width:860px; margin:0 auto; }
+  .hero h1 { font-size:28px; font-weight:600; margin-bottom:6px; }
+  .hero p  { color:rgba(255,255,255,.65); font-size:15px; }
+  .hero-badges { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  .hero-badge { padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; background:rgba(255,255,255,.12); color:white; }
+  .container { max-width:860px; margin:0 auto; padding:40px 40px 80px; }
+  .phase { margin-bottom:48px; }
+  .phase-header { display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+  .phase-num { width:40px; height:40px; border-radius:12px; background:var(--teal); color:white; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .phase-title { font-size:19px; font-weight:600; }
+  .phase-subtitle { font-size:13px; color:var(--muted); }
+  .step { background:white; border:1px solid var(--border); border-radius:14px; padding:20px 22px; margin-bottom:12px; }
+  .step-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--hint); margin-bottom:8px; }
+  .step h3 { font-size:15px; font-weight:600; margin-bottom:6px; }
+  .step p  { font-size:13.5px; color:var(--muted); margin-bottom:10px; }
+  .step p:last-child { margin-bottom:0; }
+  pre { background:#0f2923; color:#a7f3d0; padding:14px 16px; border-radius:10px; font-family:'DM Mono',monospace; font-size:13px; overflow-x:auto; margin:10px 0; line-height:1.7; }
+  code { font-family:'DM Mono',monospace; font-size:12.5px; background:var(--teal-light); color:var(--teal-dark); padding:2px 6px; border-radius:4px; }
+  .note { background:var(--amber-light); border-left:3px solid var(--amber); border-radius:0 8px 8px 0; padding:12px 14px; font-size:13px; color:#78350f; margin:10px 0; }
+  .success { background:#dcfce7; border-left:3px solid #16a34a; border-radius:0 8px 8px 0; padding:12px 14px; font-size:13px; color:#14532d; margin:10px 0; }
+  .creds { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .cred-card { background:var(--teal-light); border-radius:10px; padding:12px 14px; }
+  .cred-role { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--teal); margin-bottom:4px; }
+  .cred-email { font-family:'DM Mono',monospace; font-size:12px; color:var(--teal-dark); }
+  .cred-pass  { font-size:12px; color:var(--muted); margin-top:2px; }
+  .env-table { width:100%; border-collapse:collapse; font-size:13px; margin:10px 0; }
+  .env-table th { text-align:left; padding:8px 12px; background:var(--surface); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--hint); border-bottom:1px solid var(--border); }
+  .env-table td { padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .env-table tr:last-child td { border-bottom:none; }
+  .env-key  { font-family:'DM Mono',monospace; font-size:12px; color:var(--teal-dark); font-weight:500; }
+  .env-val  { font-family:'DM Mono',monospace; font-size:12px; color:var(--muted); }
+  .env-desc { font-size:12px; color:var(--hint); }
+  .url-card { background:var(--blue-light); border-radius:10px; padding:14px 16px; font-family:'DM Mono',monospace; font-size:13px; color:var(--blue); margin:10px 0; display:flex; align-items:center; gap:10px; }
+  .checklist { list-style:none; }
+  .checklist li { display:flex; align-items:flex-start; gap:10px; padding:7px 0; font-size:13.5px; color:var(--muted); border-bottom:1px solid var(--border); }
+  .checklist li:last-child { border-bottom:none; }
+  .checklist li::before { content:'□'; font-size:16px; color:var(--hint); flex-shrink:0; margin-top:1px; }
+  h2.section { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--hint); margin:32px 0 14px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>🏥 Ladhnan Nursing Home — Deployment Guide</h1>
+    <p>From your computer to the cloud in under 30 minutes. No DevOps experience needed.</p>
+    <div class="hero-badges">
+      <span class="hero-badge">Django 5 Backend</span>
+      <span class="hero-badge">PostgreSQL Database</span>
+      <span class="hero-badge">Railway Cloud</span>
+      <span class="hero-badge">Free Tier</span>
+      <span class="hero-badge">HTTPS Included</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- PHASE 1 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">1</div>
+      <div><div class="phase-title">Install tools on your computer</div><div class="phase-subtitle">One-time setup — 5 minutes</div></div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 1.1</div>
+      <h3>Install Python 3.12</h3>
+      <p>Download from <strong>python.org/downloads</strong> and run the installer. On Windows, tick "Add Python to PATH" during install.</p>
+      <p>Verify it worked:</p>
+      <pre>python --version
+# Should print: Python 3.12.x</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 1.2</div>
+      <h3>Install Git</h3>
+      <p>Download from <strong>git-scm.com</strong>. Railway deploys directly from a GitHub repository, so Git is required.</p>
+      <pre>git --version
+# Should print: git version 2.x.x</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 1.3</div>
+      <h3>Create a free GitHub account</h3>
+      <p>Go to <strong>github.com</strong> → Sign up → Create a new <strong>private</strong> repository called <code>ladhnan-backend</code>.</p>
+      <div class="note">⚠️ Make the repository <strong>Private</strong>. Patient data infrastructure should never be public.</div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">2</div>
+      <div><div class="phase-title">Set up the project locally</div><div class="phase-subtitle">Unzip and configure — 5 minutes</div></div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 2.1</div>
+      <h3>Unzip and enter the project</h3>
+      <p>Unzip <code>ladhnan_deploy.zip</code> (downloaded below) to a folder on your Desktop.</p>
+      <pre>cd Desktop/ladhnan_deploy</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 2.2</div>
+      <h3>Create a virtual environment and install packages</h3>
+      <pre>python -m venv venv
+
+# Mac / Linux:
+source venv/bin/activate
+
+# Windows:
+venv\Scripts\activate
+
+pip install -r requirements.txt</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 2.3</div>
+      <h3>Generate a secret key</h3>
+      <p>Run this once to generate a secure key:</p>
+      <pre>python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"</pre>
+      <p>Copy the output — you'll need it in the next phase.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 2.4</div>
+      <h3>Push to GitHub</h3>
+      <pre>git init
+git add .
+git commit -m "Initial Ladhnan backend"
+git remote add origin https://github.com/YOUR_USERNAME/ladhnan-backend.git
+git push -u origin main</pre>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">3</div>
+      <div><div class="phase-title">Deploy to Railway</div><div class="phase-subtitle">Cloud setup — 10 minutes</div></div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 3.1</div>
+      <h3>Create a free Railway account</h3>
+      <p>Go to <strong>railway.app</strong> → Sign up with your GitHub account. This links Railway directly to your repos.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 3.2</div>
+      <h3>Create a new project from GitHub</h3>
+      <p>In Railway dashboard: <strong>New Project → Deploy from GitHub repo → ladhnan-backend</strong>.</p>
+      <p>Railway will detect it's a Python app and start building automatically.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 3.3</div>
+      <h3>Add a PostgreSQL database</h3>
+      <p>In your Railway project: click <strong>+ New → Database → PostgreSQL</strong>.</p>
+      <p>Railway automatically adds <code>DATABASE_URL</code> to your service's environment. Your settings.py already reads it — nothing else needed.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 3.4 — IMPORTANT</div>
+      <h3>Set environment variables</h3>
+      <p>In your Railway service → <strong>Variables tab</strong> → add these:</p>
+      <table class="env-table">
+        <thead><tr><th>Variable</th><th>Value</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="env-key">SECRET_KEY</td><td class="env-val">paste-key-from-step-2.3</td><td class="env-desc">The key you generated</td></tr>
+          <tr><td class="env-key">DEBUG</td><td class="env-val">False</td><td class="env-desc">Never True in production</td></tr>
+          <tr><td class="env-key">ALLOWED_HOSTS</td><td class="env-val">*</td><td class="env-desc">Tighten after go-live</td></tr>
+        </tbody>
+      </table>
+      <div class="note">⚠️ <code>DATABASE_URL</code> is set automatically by Railway — do NOT add it manually.</div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 3.5</div>
+      <h3>Trigger a redeploy</h3>
+      <p>After adding variables, click <strong>Deploy → Redeploy</strong>. Railway will run <code>migrate</code> and <code>collectstatic</code> automatically via the Procfile.</p>
+      <p>Watch the build logs — a successful deploy ends with:</p>
+      <pre>✓ Deployed to https://ladhnan-backend-xxxx.up.railway.app</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 3.6</div>
+      <h3>Seed the database with first accounts</h3>
+      <p>In Railway → your service → <strong>Settings → Deploy → Start Command</strong>, temporarily run:</p>
+      <pre>python manage.py seed_data</pre>
+      <p>Then restore the original start command. Or use Railway's shell feature if available on your plan.</p>
+      <div class="success">✓ This creates all staff accounts and 3 demo patients.</div>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">4</div>
+      <div><div class="phase-title">Connect the frontend</div><div class="phase-subtitle">Point the HTML app at your live API — 2 minutes</div></div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 4.1</div>
+      <h3>Get your Railway URL</h3>
+      <p>In Railway → your service → <strong>Settings → Networking → Public Domain</strong>. It looks like:</p>
+      <div class="url-card">🌐 https://ladhnan-backend-production-xxxx.up.railway.app</div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 4.2</div>
+      <h3>Update API_BASE in the HTML frontend</h3>
+      <p>Open <code>ladhnan_intranet.html</code> in a text editor. Find this line near the top of the script section:</p>
+      <pre>const API_BASE = 'http://127.0.0.1:8000/api';</pre>
+      <p>Replace it with your Railway URL:</p>
+      <pre>const API_BASE = 'https://ladhnan-backend-production-xxxx.up.railway.app/api';</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Step 4.3</div>
+      <h3>Host the frontend HTML</h3>
+      <p>The simplest free option: upload <code>ladhnan_intranet.html</code> to <strong>Netlify Drop</strong>.</p>
+      <pre># Go to: netlify.com/drop
+# Drag and drop ladhnan_intranet.html
+# Get URL like: https://ladhnan-intranet.netlify.app</pre>
+      <p>Alternatively, add it to the Django project as a static file served by WhiteNoise — no separate hosting needed.</p>
+    </div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">5</div>
+      <div><div class="phase-title">Go live — test everything</div><div class="phase-subtitle">Final checks before handing to staff</div></div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Demo accounts — all passwords: Ladhnan@2025!</div>
+      <h3>Staff login credentials</h3>
+      <div class="creds">
+        <div class="cred-card"><div class="cred-role">Administrator</div><div class="cred-email">admin@ladhnan.ke</div><div class="cred-pass">Full system access</div></div>
+        <div class="cred-card"><div class="cred-role">Clinician</div><div class="cred-email">doctor@ladhnan.ke</div><div class="cred-pass">Patients, lab, prescriptions</div></div>
+        <div class="cred-card"><div class="cred-role">Lab Technician</div><div class="cred-email">lab@ladhnan.ke</div><div class="cred-pass">Orders, results</div></div>
+        <div class="cred-card"><div class="cred-role">Pharmacist</div><div class="cred-email">pharmacy@ladhnan.ke</div><div class="cred-pass">Rx, inventory</div></div>
+      </div>
+      <div class="note" style="margin-top:12px">⚠️ Change all passwords immediately after first login in production.</div>
+    </div>
+
+    <div class="step">
+      <div class="step-label">Pre-launch checklist</div>
+      <h3>Verify before going live</h3>
+      <ul class="checklist">
+        <li>Login works for all four roles</li>
+        <li>Dashboard shows real patient counts (not zeros)</li>
+        <li>Register a test patient → appears in patient list</li>
+        <li>Clinician can place a lab order → lab tech sees it in queue</li>
+        <li>Clinician writes a prescription → pharmacist sees Pending Rx</li>
+        <li>Pharmacist dispenses → status changes to Dispensed</li>
+        <li>Admin can view audit log showing all above actions</li>
+        <li>All demo passwords changed to strong unique ones</li>
+        <li>HTTPS padlock shows in browser address bar ✓</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="section">Useful API endpoints to test</h2>
+  <div class="step">
+    <pre>GET  /api/auth/me/           → check you're logged in
+GET  /api/patients/          → list all patients
+GET  /api/lab-orders/        → list all lab orders
+GET  /api/prescriptions/     → list all prescriptions
+GET  /api/alerts/?unresolved=true → unresolved alerts
+GET  /api/audit-logs/        → full activity log
+GET  /admin/                 → Django admin (admin@ladhnan.ke)</pre>
+  </div>
+
+  <h2 class="section">Cost</h2>
+  <div class="step">
+    <p>Railway's <strong>Hobby plan is free</strong> for small projects with a $5/month credit. A Django + PostgreSQL app this size stays within the free tier comfortably. If patient volumes grow, upgrade to the $20/month Pro plan for more resources and automated backups.</p>
+  </div>
+
+</div>
+</body>
+</html>
